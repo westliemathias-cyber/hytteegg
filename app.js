@@ -254,7 +254,7 @@ $('sound-off').addEventListener('click', playSessionSound);
 // I bakgrunnen kan telefonen bremse setInterval, men lyden som spilles, holder appen i gang.
 player.addEventListener('timeupdate', () => { if (session) tick(); });
 ['play', 'playing', 'pause', 'ended'].forEach((e) => player.addEventListener(e, renderSoundOff));
-$('test-egg').addEventListener('click', () => { loadTrack([Sound.CLUCK_SECONDS], null); playOnly(Sound.CLUCK_SECONDS + 1.8); });
+$('test-egg').addEventListener('click', () => { loadTrack([5], null); playOnly(5.3); });
 $('test-done').addEventListener('click', () => { loadTrack([], 0); playOnly(Sound.CROWS * Sound.CROW_EVERY); });
 
 let previewTimer;
