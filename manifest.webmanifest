@@ -1,0 +1,17 @@
+{
+  "name": "Hytteegg",
+  "short_name": "Hytteegg",
+  "description": "Koker alles egg slik de vil ha dem, ferdig samtidig.",
+  "lang": "nb",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fae29c",
+  "theme_color": "#fae29c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,203 @@
+:root {
+  color-scheme: light;
+  --check: #fae29c;
+  --check-dark: #f8d66f;
+  --check-light: #fbebbb;
+  --panel: #fffdf6;
+  --field: #fdf3d3;
+  --line: #ecdcae;
+  --ink: #40290a;
+  --ink-soft: #735a33;
+  --yolk: #f5ae14;
+  --yolk-pale: #fbe7a6;
+  --yolk-edge: #b87c06;
+  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+  /* Duken: én stripe i grunnfargen, én stripe med vekselvis mørk og lys rute */
+  --cloth: linear-gradient(90deg, var(--check) 50%, transparent 50%) center bottom / 34px 34px,
+    linear-gradient(var(--check-dark) 50%, var(--check-light) 50%) center bottom / 34px 34px;
+  /* Duken toner ut i grunnfargen, som også er fargen bak telefonens egne felt oppe og nede */
+  --fade-top: linear-gradient(var(--check) env(safe-area-inset-top), transparent calc(env(safe-area-inset-top) + 5rem));
+  --fade-bottom: linear-gradient(to top, var(--check) env(safe-area-inset-bottom), transparent calc(env(safe-area-inset-bottom) + 6rem));
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--check); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; color: var(--ink);
+  font: 400 1.0625rem/1.4 var(--font); -webkit-tap-highlight-color: transparent;
+}
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--fade-top), var(--fade-bottom), var(--cloth); }
+h1, h2, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1 { font-size: 1.625rem; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 1.375rem; line-height: 1.2; font-weight: 700; }
+small { display: block; font-size: .875rem; color: var(--ink-soft); }
+button, select { font: inherit; color: inherit; touch-action: manipulation; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.grow { flex: 1; min-width: 0; }
+
+.screen {
+  max-width: 30rem; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 1rem) 1rem 0;
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+
+/* Knapper */
+.primary, .secondary {
+  width: 100%; min-height: 3.5rem; border-radius: 1rem; border: 2px solid transparent;
+  padding: .5rem 1rem; font-weight: 700; font-size: 1.125rem;
+}
+.primary { background: var(--ink); color: #fff; }
+.primary:active { background: #5c3d12; }
+.primary:disabled { background: #e3d3a6; color: var(--ink-soft); cursor: default; }
+.secondary { background: var(--panel); border-color: currentColor; }
+.quiet {
+  min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 1.375rem;
+  background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap;
+}
+.quiet:active { background: #5c3d12; }
+.card .quiet { background: var(--yolk-pale); color: var(--ink); }
+#reset-levels { background: var(--panel); color: var(--ink); }
+.card { background: var(--panel); border-radius: 1.25rem; }
+
+/* Hvem er her */
+.guests li, .levels li { display: flex; align-items: center; gap: .5rem; padding: .5rem .625rem; min-height: 3.75rem; }
+.guests li + li, .levels li + li { border-top: 1px solid var(--line); }
+.who { display: flex; align-items: center; gap: .5rem; flex: 1 0 auto; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
+.egg { width: 1.5rem; height: 1.8125rem; flex: none; }
+.guests .egg, .guests select { transition: opacity .2s; }
+.guests .off .egg, .guests .off select { opacity: .35; }
+.guests .off .name { color: var(--ink-soft); font-weight: 400; }
+
+select {
+  appearance: none; -webkit-appearance: none; min-height: 2.75rem; border: 1px solid var(--line); border-radius: .75rem;
+  padding: 0 1.5rem 0 .625rem; background: var(--field) no-repeat right .5rem center / .75rem
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2340290a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.guests select { width: 9.0625rem; flex: 0 1 auto; min-width: 0; text-overflow: ellipsis; }
+.levels select { font-variant-numeric: tabular-nums; }
+
+/* Bryteren: et egg, litt større enn sporet, som triller fra lys til mørk gul */
+.switch {
+  appearance: none; -webkit-appearance: none; flex: none; width: 3.5rem; height: 1.75rem; margin: 0; border-radius: 1rem; overflow: visible;
+  background: var(--yolk-pale); box-shadow: inset 0 0 0 1.5px #d9b65a; position: relative; cursor: pointer; transition: background .25s, box-shadow .25s;
+}
+.switch::after {
+  content: ""; position: absolute; top: -.3125rem; left: -.125rem; width: 1.9375rem; height: 2.375rem; transition: transform .35s ease-out;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 34'%3E%3Cpath d='M14 1C20 1 26 11 26 20a12 13 0 0 1-24 0C2 11 8 1 14 1Z' fill='%23fff' stroke='%2340290a' stroke-width='1.4'/%3E%3Cpath d='M7 17c.4-4 2-7.500 4-9.500' fill='none' stroke='%23f3e3b8' stroke-width='2.200' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.switch:checked { background: var(--yolk); box-shadow: inset 0 0 0 1.5px var(--yolk-edge); }
+.switch:checked::after { transform: translateX(1.8125rem) rotate(360deg); }
+
+/* Eggstørrelse */
+.size { padding: .75rem 1rem 1rem; }
+.size-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .75rem; }
+.size-options label { position: relative; cursor: pointer; }
+.size-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.size-options span {
+  display: flex; align-items: flex-end; justify-content: center; gap: .25rem; min-height: 3rem; padding: .5rem .125rem; font-size: 1rem; font-weight: 600;
+  border-radius: .75rem; background: var(--yolk-pale); box-shadow: inset 0 0 0 1.5px #d9b65a; transition: background .25s;
+}
+.size-options input:checked + span { background: var(--yolk); box-shadow: inset 0 0 0 1.5px var(--yolk-edge); }
+.size-options input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* Hvem og gjester, med overskriften i samme felt som listen */
+.people { margin-top: 1rem; }
+.people h1 { padding: 1rem 1rem .625rem; font-size: 1.375rem; }
+.people .guests { border-top: 1px solid var(--line); }
+.visitors-toggle {
+  display: flex; align-items: center; gap: .875rem; width: 100%; padding: .75rem 1rem; border: 0; border-radius: 1.25rem;
+  background: none; text-align: left; font-size: 1.375rem; font-weight: 700; line-height: 1.2;
+}
+.visitors-toggle small { font-weight: 400; margin-top: .125rem; }
+.visitor-egg { flex: none; height: 3.5rem; transition: transform .2s; }
+.visitors-toggle:active .visitor-egg { transform: scale(1.1) rotate(-6deg); }
+.chevron { flex: none; width: 1rem; transition: transform .25s; }
+[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+.name-field {
+  flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 .625rem; border: 1px solid var(--line); border-radius: .75rem;
+  background: #fff; color: inherit; font: inherit; font-weight: 600; text-overflow: ellipsis;
+}
+.name-field::placeholder { color: var(--ink-soft); font-weight: 400; opacity: 1; }
+
+/* Rekkefølge */
+.order { margin: 1rem 0; padding: 1rem; }
+.order h2 { margin-bottom: .5rem; }
+.steps li { display: grid; grid-template-columns: 3.75rem 1fr; gap: .5rem; padding: .375rem 0; align-items: baseline; }
+.steps time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.steps small { color: inherit; opacity: .8; }
+
+.dock {
+  isolation: isolate; position: sticky; bottom: 0; margin: auto -1rem 0; padding: .75rem 1rem calc(env(safe-area-inset-bottom) + 1rem);
+}
+.dock::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--fade-bottom), var(--cloth);
+  -webkit-mask: linear-gradient(transparent, #000 .75rem); mask: linear-gradient(transparent, #000 .75rem);
+}
+#start-hint:empty { display: none; }
+.dock p { text-align: center; margin-bottom: .625rem; padding-top: .5rem; font-weight: 600; }
+
+/* Innstillinger */
+.intro { color: var(--ink-soft); padding: .875rem 1rem .5rem; }
+#reset-levels { align-self: flex-start; margin: .75rem 0 2rem; }
+#settings .card-head, #settings .size-options { margin-left: 1rem; margin-right: 1rem; }
+#settings .card-head { padding-top: .75rem; }
+#settings h2 { padding-top: 1rem; }
+#settings h2, #settings .row { margin-left: 1rem; margin-right: 1rem; }
+.levels .name { flex: 1; min-width: 0; font-weight: 600; line-height: 1.2; }
+.row { display: flex; align-items: center; gap: 1rem; min-height: 3.75rem; padding: .5rem 0; }
+.row + .row { border-top: 1px solid var(--line); }
+#settings { padding-bottom: 2rem; }
+
+/* Koking */
+#cook { align-items: center; text-align: center; gap: .75rem; }
+#cook .dock { width: calc(100% + 2rem); }
+.badge { font-size: .9375rem; font-weight: 600; padding: .25rem .875rem; border-radius: 1rem; background: var(--panel); }
+.sound-off { width: 100%; min-height: 3rem; border: 2px solid var(--ink); border-radius: .75rem; background: var(--panel); font-weight: 700; }
+.pot-wrap { position: relative; width: min(84%, 19.5rem, 40dvh); aspect-ratio: 340 / 430; flex: none; container-type: inline-size; }
+.pot { width: 100%; height: 100%; display: block; overflow: visible; }
+.pot-time { position: absolute; inset: 14.5% 0 auto; display: flex; flex-direction: column; align-items: center; pointer-events: none; font-size: max(.75rem, 4.2cqi); line-height: 1.2; }
+.time { font-size: 15cqi; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.finished .time { font-size: 13cqi; }
+.pot text { font: 600 15px var(--font); fill: var(--ink); text-anchor: middle; }
+.pot #chick { font-size: 38px; dominant-baseline: central; }
+.pot .in-water { animation: drop .6s cubic-bezier(.2, .9, .3, 1.2) backwards; transform-box: fill-box; transform-origin: center; }
+@keyframes drop { from { transform: translateY(-46px) scale(1.5); opacity: 0; } }
+.call { width: 100%; padding: 1rem; transition: background-color .35s; }
+.call h1.long { font-size: 1.25rem; }
+.call p { font-size: 1.125rem; margin-top: .25rem; }
+.calling .call, .finished .call { background: var(--yolk); }
+#cook .steps { width: 100%; text-align: left; padding: .5rem 1rem; }
+#cook .steps li { grid-template-columns: 3.75rem 1fr auto; }
+#cook .steps .now { font-weight: 700; }
+
+/* Egget som spretter opp der man trykker, og klekkes til en kylling */
+.pop {
+  position: fixed; z-index: 10; display: grid; pointer-events: none; user-select: none; -webkit-user-select: none;
+  font-size: 2.5rem; line-height: 1; translate: -50% -100%; animation: pop 1.5s ease-out both;
+}
+.pop span { grid-area: 1 / 1; }
+.pop-egg { animation: egg-out 1.5s ease-in-out both; }
+.pop-chick { animation: chick-in 1.5s ease-in-out both; }
+@keyframes pop {
+  0% { transform: scale(.3); opacity: 0; }
+  12% { transform: translateY(-.375rem) scale(1.15); opacity: 1; }
+  20% { transform: translateY(-.5rem) rotate(-9deg); }
+  28% { transform: translateY(-.5rem) rotate(9deg); }
+  36% { transform: translateY(-.5rem) rotate(0); }
+  80% { transform: translateY(-1rem); opacity: 1; }
+  100% { transform: translateY(-1.75rem); opacity: 0; }
+}
+/* Kyllingen er helt synlig før egget er borte, så overgangen aldri blir gjennomsiktig */
+@keyframes chick-in { 0%, 30% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes egg-out { 0%, 40% { opacity: 1; } 65%, 100% { opacity: 0; } }
+
+dialog { width: min(22rem, calc(100vw - 2rem)); border: 0; border-radius: 1.25rem; padding: 1.25rem; color: var(--ink); background: var(--panel); }
+dialog::backdrop { background: rgb(64 41 10 / .55); }
+dialog h2 { font-size: 1.25rem; }
+dialog p { margin: .375rem 0 1.25rem; }
+dialog button + button { margin-top: .625rem; }
+
+@media (prefers-reduced-motion: reduce) { .pop-egg { display: none; } *, *::after { animation: none !important; transition: none !important; } }

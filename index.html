@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hytteegg</title>
+<meta name="description" content="Koker alles egg slik de vil ha dem, ferdig samtidig.">
+<meta name="theme-color" content="#fae29c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hytteegg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="setup" class="screen">
+  <section class="card size">
+    <div class="card-head">
+      <h2 id="size-title">Eggstørrelse</h2>
+      <button class="quiet" id="open-settings" type="button">Koketider</button>
+    </div>
+    <div class="size-options" id="size" role="radiogroup" aria-labelledby="size-title"></div>
+  </section>
+  <section class="card people">
+    <h1>Hvem skal ha egg?</h1>
+    <ul id="family" class="guests"></ul>
+  </section>
+  <section class="card people">
+    <h2><button class="visitors-toggle" id="visitors-toggle" type="button" aria-expanded="false" aria-controls="visitors">
+      <svg class="visitor-egg" viewBox="0 0 28 34" aria-hidden="true"><path d="M14 1C20 1 26 11 26 20a12 13 0 0 1-24 0C2 11 8 1 14 1Z" fill="#fff" stroke="#40290a" stroke-width="1"/><circle cx="14" cy="20.500" r="8.500" fill="#f9b928"/><path d="M14 16.500v8M10 20.500h8" stroke="#40290a" stroke-width="1.800" stroke-linecap="round"/></svg>
+      <span class="grow">Gjester<small id="visitors-note"></small></span>
+      <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.500l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button></h2>
+    <ul id="visitors" class="guests" hidden></ul>
+  </section>
+  <section class="card order" id="order-section" aria-labelledby="order-title">
+    <h2 id="order-title">Når eggene skal i</h2>
+    <ol id="order" class="steps"></ol>
+  </section>
+  <div class="dock">
+    <p id="start-hint"></p>
+    <button class="primary" id="start" type="button">Vannet koker, start</button>
+  </div>
+</main>
+
+<main id="settings" class="screen" hidden>
+  <section class="card">
+    <div class="card-head">
+      <h1>Koketider</h1>
+      <button class="quiet" id="close-settings" type="button">Ferdig</button>
+    </div>
+    <div class="size-options" id="settings-size" role="radiogroup" aria-label="Eggstørrelse"></div>
+    <p class="intro" id="levels-intro"></p>
+    <ul id="levels" class="levels"></ul>
+  </section>
+  <button class="quiet" id="reset-levels" type="button"></button>
+
+  <section class="card">
+  <h2>Lyd og varsler</h2>
+  <div class="row">
+    <span class="grow">Pling når et egg skal i</span>
+    <button class="quiet" id="test-pling" type="button">Hør</button>
+  </div>
+  <div class="row">
+    <span class="grow">Melodi når alt er ferdig</span>
+    <button class="quiet" id="test-melody" type="button">Hør</button>
+  </div>
+  <label class="row">
+    <span class="grow">Varsel med navn på låst skjerm og utenfor appen
+      <small id="notify-note"></small></span>
+    <input type="checkbox" role="switch" class="switch" id="notify">
+  </label>
+  <label class="row">
+    <span class="grow">Prøvekjøring
+      <small>Spiller av kokingen 20 ganger raskere</small></span>
+    <input type="checkbox" role="switch" class="switch" id="fast">
+  </label>
+  </section>
+</main>
+
+<main id="cook" class="screen" hidden>
+  <p class="badge" id="fast-badge" hidden>Prøvekjøring, 20 ganger raskere</p>
+  <button class="sound-off" id="sound-off" type="button" hidden>Lyden er av. Trykk her for å slå den på.</button>
+  <div class="pot-wrap">
+    <svg id="pot" class="pot" viewBox="0 -6 340 430" aria-hidden="true"></svg>
+    <div class="pot-time" id="pot-center">
+      <span class="time" id="time" role="timer"></span>
+      <span id="time-label">til alt er klart</span>
+    </div>
+  </div>
+  <section class="card call" id="call" aria-live="assertive">
+    <h1 id="call-title"></h1>
+    <p id="call-detail"></p>
+  </section>
+  <ol id="cook-steps" class="card steps"></ol>
+  <div class="dock">
+    <button class="secondary" id="stop" type="button">Avbryt</button>
+  </div>
+</main>
+
+<dialog id="confirm-stop">
+  <h2>Avbryte kokingen?</h2>
+  <p>Tidsuret stopper og kan ikke startes igjen der det var.</p>
+  <button class="primary" id="keep" type="button">Fortsett kokingen</button>
+  <button class="secondary" id="really-stop" type="button">Avbryt kokingen</button>
+</dialog>
+
+<script src="plan.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
