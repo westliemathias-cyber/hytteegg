@@ -218,9 +218,9 @@ const player = new Audio();
 player.preload = 'auto';
 let playerUrl = null;
 
-function loadTrack(plings, end) {
+function loadTrack(eggs, end) {
   if (playerUrl) URL.revokeObjectURL(playerUrl);
-  playerUrl = URL.createObjectURL(new Blob([Sound.track(plings, end)], { type: 'audio/wav' }));
+  playerUrl = URL.createObjectURL(new Blob([Sound.track(eggs, end)], { type: 'audio/wav' }));
   player.src = playerUrl;
 }
 function stopSound() {
@@ -253,8 +253,8 @@ $('sound-off').addEventListener('click', playSessionSound);
 // I bakgrunnen kan telefonen bremse setInterval, men lyden som spilles, holder appen i gang.
 player.addEventListener('timeupdate', () => { if (session) tick(); });
 ['play', 'playing', 'pause', 'ended'].forEach((e) => player.addEventListener(e, renderSoundOff));
-$('test-pling').addEventListener('click', () => { loadTrack([0], 2); playOnly(1.7); });
-$('test-melody').addEventListener('click', () => { loadTrack([], 0); playOnly(8.8); });
+$('test-egg').addEventListener('click', () => { loadTrack([Sound.CLUCK_SECONDS], null); playOnly(Sound.CLUCK_SECONDS + 1.8); });
+$('test-done').addEventListener('click', () => { loadTrack([], 0); playOnly(Sound.CROWS * Sound.CROW_EVERY); });
 
 let previewTimer;
 function playOnly(seconds) {
@@ -300,10 +300,12 @@ function enterCooking() {
   tick();
   clearInterval(ticker);
   ticker = setInterval(tick, 200);
+  startMoving();
 }
 
 function leaveCooking() {
   clearInterval(ticker);
+  cancelAnimationFrame(frame);
   if (shownDone) { // måltidet er ferdig, så neste gang starter uten gjester
     guests.forEach((g) => { if (g.visitor) g.on = false; });
     saveGuests();
@@ -328,15 +330,27 @@ function pointOnTrack(part) {
   return track.getPointAtLength(track.getTotalLength() * Math.min(1, part));
 }
 
+// Bobler som stiger fra bunnen av plommen så lenge vannet koker.
+function bubbles() {
+  return Array.from({ length: 22 }, (_, i) => {
+    const x = (((i * 0.618) % 1) * 2 - 1) * (YOLK.r - 14);
+    const depth = Math.sqrt((YOLK.r - 6) ** 2 - x * x);
+    const time = 1.5 + ((i * 0.37) % 1) * 1.6;
+    return `<circle cx="${YOLK.x + x}" cy="${YOLK.y + depth}" r="${2.5 + ((i * 0.73) % 1) * 4.5}"
+      style="--rise:${-1.85 * depth}px;animation-duration:${time}s;animation-delay:${-i * 0.41}s"/>`;
+  }).join('');
+}
+
 function drawPot() {
   const { plan } = session;
+  floating = [];
   $('pot').innerHTML = `
     <path id="track" d="${TRACK}" fill="none" stroke="#40290a" stroke-opacity=".22" stroke-width="7"/>
     <path id="ring" d="${TRACK}" pathLength="1" fill="none" stroke="#d98a00" stroke-width="7" stroke-dasharray="0 2"/>
     <path d="${SHELL}" fill="#fff" stroke="#e6cf93" stroke-width="2"/>
     <circle cx="${YOLK.x}" cy="${YOLK.y}" r="${YOLK.r}" fill="#f9b928"/>
     <path d="M96 186A99 99 0 0 1 128 162" fill="none" stroke="#fdd976" stroke-width="9" stroke-linecap="round"/>
-    <g id="marks"></g><g id="eggs"></g><text id="chick">🐣</text>`;
+    <g id="bubbles">${bubbles()}</g><g id="marks"></g><g id="eggs"></g><text id="chick">🐣</text>`;
   $('marks').innerHTML = plan.steps.slice(1).map((s) => {
     const p = pointOnTrack(s.at / plan.total);
     return `<circle cx="${p.x}" cy="${p.y}" r="6.5" fill="#fff" stroke="#40290a" stroke-width="3"/>`;
@@ -368,16 +382,122 @@ function yolkSpots(count) {
   })));
 }
 
+// Eggene som er i vannet. hw og hh er halve bredden og høyden av egg med navn.
+let floating = [];
+const BOIL = { x: YOLK.x, y: YOLK.y, r: YOLK.r }; // koker inne i plommen
+const DANCE = { x: 170, y: 246, r: 131 }; // danser i hele den runde delen av egget
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const either = (size) => (Math.random() * 2 - 1) * size; // tilfeldig mellom -size og size
+
 function drawEggs(upTo) {
   const eggs = session.plan.steps.flatMap((s, i) => s.eggs.map((e) => ({ ...e, step: i })));
   const spots = yolkSpots(eggs.length);
-  $('eggs').innerHTML = eggs.map((e, i) => {
-    if (e.step > upTo) return '';
+  eggs.forEach((e, i) => {
+    if (e.step > upTo || floating.some((f) => f.i === i)) return;
     const { x, y, scale } = spots[i];
-    return `<g transform="translate(${YOLK.x + x} ${YOLK.y + y}) scale(${scale})"><g class="${e.step === upTo ? 'in-water' : ''}">
-      <g transform="translate(-12 -25) scale(.86)">${eggShape(e.levelId)}</g></g>
-      <text y="19" style="font-size:${Math.min(15, 135 / e.name.length)}px">${esc(e.name)}</text></g>`;
-  }).join('');
+    const node = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    node.innerHTML = `<g class="${e.step === upTo ? 'in-water' : ''}"><g class="body"><g transform="translate(-12 -25) scale(.86)">${eggShape(e.levelId)}</g></g></g>
+      <text y="19" style="font-size:${Math.min(15, 135 / e.name.length)}px">${esc(e.name)}</text>`;
+    $('eggs').append(node);
+    const hw = Math.max(15, node.querySelector('text').getComputedTextLength() / 2 + 1) * scale;
+    floating.push({ i, node, body: node.querySelector('.body'), x, y, scale, hw, hh: 24 * scale,
+      vx: either(20), vy: 0, angle: 0, spin: 0, squash: 0, phase: i * 2.4 });
+  });
+  floating.forEach((f) => placeEgg(f, 0));
+}
+
+function placeEgg(f, shake) {
+  f.node.setAttribute('transform', `translate(${YOLK.x + f.x} ${YOLK.y + f.y}) scale(${f.scale})`);
+  // Egget vrir og klemmer seg sammen om sitt eget midtpunkt. Navnet holdes rett så det kan leses.
+  f.body.setAttribute('transform', `translate(${1.3 * shake} ${-10 + 5 * f.squash}) rotate(${f.angle + 5 * shake}) scale(${1 + 0.22 * f.squash} ${1 - 0.28 * f.squash}) translate(0 10)`);
+}
+
+// Kokende vann: rolig strøm rundt i gryta, og bobler som dytter til eggene i ny og ne.
+function boil(f, t, dt) {
+  const turn = Math.sin(t * 0.23) > 0 ? 1 : -1;
+  f.vx += (-f.y * 0.5 * turn + 38 * Math.sin(t * 1.1 + f.phase)) * dt;
+  f.vy += (f.x * 0.5 * turn + 38 * Math.cos(t * 0.9 + f.phase * 1.7)) * dt;
+  f.spin += -f.angle * 9 * dt;
+  if (Math.random() < 1.6 * dt) {
+    f.vx += either(45);
+    f.vy -= 20 + Math.random() * 45;
+    f.spin += either(190);
+  }
+  f.vx *= 1 - 0.9 * dt;
+  f.vy *= 1 - 0.9 * dt;
+  f.spin *= 1 - 1.2 * dt;
+}
+
+function dance(f, dt) {
+  f.vy += 560 * dt;
+  f.squash *= Math.exp(-9 * dt);
+}
+
+// Holder egget inne i egget: demper mot kanten i kokende vann, hopper videre i dansen.
+function keepInside(f, room, dancing) {
+  const cx = room.x - YOLK.x;
+  const cy = room.y - YOLK.y;
+  const rx = room.r - f.hw;
+  const ry = room.r - f.hh;
+  const nx = (f.x - cx) / rx;
+  const ny = (f.y - cy) / ry;
+  const far = Math.hypot(nx, ny);
+  if (far <= 1) return;
+  f.x = cx + (nx / far) * rx;
+  f.y = cy + (ny / far) * ry;
+  const out = (f.vx * nx + f.vy * ny) / far;
+  if (dancing && ny / far > 0.25) { // gulvet: nytt hopp, av og til med salto
+    f.vy = -(270 + Math.random() * 130);
+    f.vx = -f.x * 0.8 + either(130);
+    f.spin = Math.random() < 0.5 ? Math.sign(either(1)) * 420 : either(160);
+    f.squash = 1;
+  } else if (out > 0) {
+    const bounce = dancing ? 1.9 : 1.4;
+    f.vx -= (bounce * out * nx) / far;
+    f.vy -= (bounce * out * ny) / far;
+  }
+}
+
+// Egg som er for nær hverandre, skyves fra hverandre og dytter hverandre videre.
+function bump(a, b, dancing, dt) {
+  // I kokende vann holder de litt ekstra avstand, så navnene kan leses.
+  const space = dancing ? 1 : floating.length > 6 ? 1.1 : 1.3;
+  const w = (a.hw + b.hw) * space;
+  const h = (a.hh + b.hh) * space;
+  const dx = (b.x - a.x) / w || 0.01;
+  const dy = (b.y - a.y) / h;
+  const near = Math.hypot(dx, dy);
+  if (near >= 1) return;
+  const move = ((1 - near) / near) * 0.5 * Math.min(1, dt * (dancing ? 10 : 18));
+  const px = dx * w * move;
+  const py = dy * h * move;
+  a.x -= px; a.y -= py; b.x += px; b.y += py;
+  const kick = dancing ? 5 : 1.5;
+  a.vx -= px * kick; a.vy -= py * kick; b.vx += px * kick; b.vy += py * kick;
+}
+
+let lastFrame = 0;
+let frame = 0;
+function moveEggs(now) {
+  frame = requestAnimationFrame(moveEggs);
+  const dt = Math.min(0.033, (now - lastFrame) / 1000); // hopper ikke etter en pause
+  lastFrame = now;
+  const t = now / 1000;
+  floating.forEach((f) => (shownDone ? dance(f, dt) : boil(f, t, dt)));
+  floating.forEach((a, i) => floating.slice(i + 1).forEach((b) => bump(a, b, shownDone, dt)));
+  floating.forEach((f) => {
+    f.x += f.vx * dt;
+    f.y += f.vy * dt;
+    f.angle += f.spin * dt;
+    keepInside(f, shownDone ? DANCE : BOIL, shownDone);
+    placeEgg(f, shownDone ? 0 : Math.sin(t * 34 + f.phase) * (0.6 + 0.4 * Math.sin(t * 2.3 + f.phase)));
+  });
+}
+function startMoving() {
+  cancelAnimationFrame(frame);
+  if (calm.matches) return; // «Reduser bevegelse» er slått på i telefonen
+  lastFrame = performance.now();
+  frame = requestAnimationFrame(moveEggs);
 }
 
 function tick() {
@@ -409,7 +529,7 @@ function tick() {
 
   setText('time', state.done ? `+${Plan.clock(Math.floor(elapsed - plan.total))}` : Plan.clock(Math.ceil(state.remaining)));
   setText('time-label', state.done ? 'siden ferdig' : 'til alt er klart');
-  setText('stop', state.done ? 'Ferdig, stopp musikken' : 'Avbryt');
+  setText('stop', state.done ? 'Ferdig' : 'Avbryt');
 
   let title;
   let detail;

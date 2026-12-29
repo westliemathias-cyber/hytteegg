@@ -1,7 +1,7 @@
 // Lagrer appen på telefonen så den virker uten dekning på hytta.
 // Øk versjonen når filer endres.
-const CACHE = 'hytteegg-7';
-const FILES = ['./', 'index.html', 'style.css', 'plan.js', 'sound.js', 'app.js', 'manifest.webmanifest',
+const CACHE = 'hytteegg-8';
+const FILES = ['./', 'index.html', 'style.css', 'plan.js', 'samples.js', 'sound.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
