@@ -164,6 +164,7 @@ select {
 .row { display: flex; align-items: center; gap: 1rem; min-height: 3.75rem; padding: .5rem 0; }
 .row + .row { border-top: 1px solid var(--line); }
 #settings { padding-bottom: 2rem; }
+.version { align-self: center; margin-top: 1rem; padding: .25rem .875rem; border-radius: 1rem; background: var(--panel); font-size: .875rem; color: var(--ink-soft); }
 
 /* Koking */
 #cook { align-items: center; text-align: center; gap: .75rem; }

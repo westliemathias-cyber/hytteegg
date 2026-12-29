@@ -1,7 +1,7 @@
 // Hele kokingen lages som ett lydspor: stillhet, høneklukk når egg skal i, hanegal til slutt.
 // Et vanlig lydspor kan fortsette når skjermen låses, i motsetning til tidsur i JavaScript.
 const Sound = {
-  RATE: 16000,
+  RATE: 24000, // halvparten av telefonens egne 48000, som er enkelt å spille av
   CROWS: 3,
   CROW_EVERY: 2.8,
 

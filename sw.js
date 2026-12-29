@@ -1,6 +1,6 @@
 // Lagrer appen på telefonen så den virker uten dekning på hytta.
-// Øk versjonen når filer endres.
-const CACHE = 'hytteegg-13';
+// Øk versjonen når filer endres, både her og VERSION i app.js.
+const CACHE = 'hytteegg-14';
 const FILES = ['./', 'index.html', 'style.css', 'plan.js', 'samples.js', 'sound.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['trond', 'tone', 'marie', 'mathias', 'christian', 'kristine'].map((name) => `birds/${name}.png`)];
@@ -17,7 +17,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+  e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true })).then((hit) => hit || fetch(e.request)));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();

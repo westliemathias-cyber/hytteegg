@@ -15,6 +15,7 @@ const SIZES = [
   { id: 'medium', label: 'Medium', icon: 0.86, shorter: 30 },
   { id: 'large', label: 'Large', icon: 1, shorter: 0 },
 ];
+const VERSION = 14; // vises nederst under Koketider, samme tall som i sw.js
 const FAST = 20;
 const CALL_SECONDS = 20; // hvor lenge «legg i nå» står på skjermen
 
@@ -190,6 +191,7 @@ $('reset-levels').addEventListener('click', () => {
   saveTimes();
   renderLevels();
 });
+$('version').textContent = `Versjon ${VERSION}`;
 $('fast').addEventListener('change', (e) => { fast = e.target.checked; });
 
 const canNotify = 'Notification' in window;
@@ -238,13 +240,23 @@ function loadSessionTrack() {
 const realElapsed = () => (Date.now() - session.startedAt) / 1000;
 
 // Holder lydsporet på samme tid som klokken, også etter dvale eller telefonsamtale.
+// Hvert hopp i lyden tar tid på en telefon. Derfor hopper vi sjelden, og aldri for småting mens høna eller hanen høres.
+let lastJump = 0;
+function soundNear(at) {
+  const { plan, speed } = session;
+  return at > plan.total / speed - 7 || plan.steps.some((s) => s.at > 0 && at > s.at / speed - 7 && at < s.at / speed + 1);
+}
 function syncSound() {
-  if (player.ended || !playerUrl || player.readyState < 1) return;
+  if (!session || player.ended || !playerUrl || player.readyState < 1 || player.seeking) return;
   const target = realElapsed();
-  if (target < player.duration && Math.abs(player.currentTime - target) > 0.35) player.currentTime = target;
+  const off = Math.abs(player.currentTime - target);
+  if (target >= player.duration || off <= (soundNear(target) ? 3 : 0.5) || Date.now() - lastJump < 10000) return;
+  lastJump = Date.now();
+  player.currentTime = target;
 }
 function playSessionSound() {
   if (!playerUrl) loadSessionTrack();
+  lastJump = 0;
   player.play().then(syncSound).catch(() => {}).finally(renderSoundOff);
 }
 function renderSoundOff() {
@@ -654,5 +666,17 @@ if (saved && (Date.now() - saved.startedAt) / 1000 < saved.plan.total / saved.sp
 // Gjør at appen virker uten nett. Av under utvikling, så endringer vises med en gang.
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 if ('serviceWorker' in navigator && (!isLocal || location.search.includes('sw'))) {
-  navigator.serviceWorker.register('sw.js');
+  const hadVersion = Boolean(navigator.serviceWorker.controller);
+  let inUse = false; // har noen trykket på noe siden appen kom fram?
+  document.addEventListener('pointerdown', () => { inUse = true; });
+  const registered = navigator.serviceWorker.register('sw.js');
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    inUse = false;
+    registered.then((r) => r.update()).catch(() => {});
+  });
+  // Ny versjon er klar: vis den med en gang, men aldri midt i en koking eller mens noen velger egg.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadVersion && !inUse && !session) location.reload();
+  });
 }
