@@ -4,10 +4,10 @@ const $ = (id) => document.getElementById(id);
 const PEOPLE = ['Trond', 'Tone', 'Marie', 'Mathias', 'Christian', 'Kristine'];
 const VISITORS = [1, 2, 3, 4].map((n) => `Gjest\u00a0${n}`); // hardt mellomrom, så navnet ikke deles
 const LEVELS = [ // sekundene er standard for Large
-  { id: 'soft', label: 'Bløtt', seconds: 300 },
-  { id: 'medium-soft', label: 'Medium bløtt', seconds: 360 },
-  { id: 'medium', label: 'Medium', seconds: 420 },
-  { id: 'medium-hard', label: 'Medium hardt', seconds: 510 },
+  { id: 'soft', label: 'Bløtt', seconds: 405 },
+  { id: 'medium-soft', label: 'Medium bløtt', seconds: 450 },
+  { id: 'medium', label: 'Medium', seconds: 510 },
+  { id: 'medium-hard', label: 'Medium hardt', seconds: 555 },
   { id: 'hard', label: 'Hardt', seconds: 600 },
 ];
 const SIZES = [
@@ -15,7 +15,7 @@ const SIZES = [
   { id: 'medium', label: 'Medium', icon: 0.86, shorter: 30 },
   { id: 'large', label: 'Large', icon: 1, shorter: 0 },
 ];
-const VERSION = 15; // vises nederst under Koketider, samme tall som i sw.js
+const VERSION = 16; // vises nederst under Koketider, samme tall som i sw.js
 const FAST = 20;
 const CALL_SECONDS = 20; // hvor lenge «legg i nå» står på skjermen
 
@@ -32,6 +32,15 @@ const savedTimes = store.read('koketider') || {};
 const savedGuests = store.read('guests') || {};
 // Hver eggstørrelse har sine egne koketider: times.small.soft osv.
 const defaultTimes = ({ shorter }) => Object.fromEntries(LEVELS.map((l) => [l.id, l.seconds - shorter]));
+// Standardtidene ble endret i versjon 16. Størrelser som lå lagret med den gamle standarden, får den nye. Egne tider beholdes.
+if (!store.read('standard')) {
+  const old = [300, 360, 420, 510, 600];
+  SIZES.forEach(({ id, shorter }) => {
+    if (savedTimes[id] && LEVELS.every((l, i) => savedTimes[id][l.id] === old[i] - shorter)) delete savedTimes[id];
+  });
+  store.write('koketider', savedTimes);
+  store.write('standard', 16);
+}
 const times = Object.fromEntries(SIZES.map((s) => [s.id, { ...defaultTimes(s), ...savedTimes[s.id] }]));
 const levelsFor = (sizeId) => LEVELS.map((l) => ({ ...l, seconds: times[sizeId][l.id] }));
 const guests = [
