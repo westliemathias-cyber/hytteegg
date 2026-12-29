@@ -106,6 +106,7 @@ function renderGuests() {
         maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">` : `
       <label class="who">
         <input type="checkbox" role="switch" class="switch" ${g.on ? 'checked' : ''}>
+        <img class="bird" src="birds/${g.id.toLowerCase()}.png" alt="">
         <span class="name">${g.name}</span>
       </label>
       ${eggIcon(g.level)}`}
