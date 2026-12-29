@@ -1,12 +1,14 @@
 // Lagrer appen på telefonen så den virker uten dekning på hytta.
 // Øk versjonen når filer endres.
-const CACHE = 'hytteegg-9';
+const CACHE = 'hytteegg-10';
 const FILES = ['./', 'index.html', 'style.css', 'plan.js', 'samples.js', 'sound.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['trond', 'tone', 'marie', 'mathias', 'christian', 'kristine'].map((name) => `birds/${name}.png`)];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // «reload» henter alltid ferske filer. Ellers kan nettleseren gi oss gamle den har spart på i opptil 10 minutter.
+  const fresh = FILES.map((file) => new Request(file, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(fresh)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
