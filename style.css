@@ -223,5 +223,12 @@ dialog::backdrop { background: rgb(64 41 10 / .55); }
 dialog h2 { font-size: 1.25rem; }
 dialog p { margin: .375rem 0 1.25rem; }
 dialog button + button { margin-top: .625rem; }
+.quote-box { text-align: center; }
+.quote-box[open] { animation: quote-in .45s cubic-bezier(.3, 1.5, .5, 1); }
+.quote-bird { display: block; font-size: 3.5rem; line-height: 1.1; }
+.quote-box h2 { font-size: 1.5rem; }
+.quote-box .quote-label { margin: 1rem 0 .375rem; font-size: .875rem; color: var(--ink-soft); }
+.quote-box blockquote { margin: 0 0 1.25rem; padding: 1rem; border-radius: 1rem; background: var(--yolk-pale); font-size: 1.25rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+@keyframes quote-in { from { opacity: 0; transform: scale(.7); } }
 
 @media (prefers-reduced-motion: reduce) { .pop-egg, #bubbles { display: none; } *, *::after { animation: none !important; transition: none !important; } }

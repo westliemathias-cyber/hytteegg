@@ -15,7 +15,7 @@ const SIZES = [
   { id: 'medium', label: 'Medium', icon: 0.86, shorter: 30 },
   { id: 'large', label: 'Large', icon: 1, shorter: 0 },
 ];
-const VERSION = 14; // vises nederst under Koketider, samme tall som i sw.js
+const VERSION = 15; // vises nederst under Koketider, samme tall som i sw.js
 const FAST = 20;
 const CALL_SECONDS = 20; // hvor lenge «legg i nå» står på skjermen
 
@@ -309,6 +309,29 @@ document.addEventListener('visibilitychange', updateAwake);
 document.addEventListener('pointerup', updateAwake);
 updateAwake();
 
+// ---------- Dagens visdomsord ----------
+// Trekker et tilfeldig sitat, og tar ingen om igjen før alle er brukt.
+function drawQuote() {
+  const seen = store.read('quotes') || [];
+  let left = QUOTES.filter((q) => !seen.includes(q));
+  const fresh = left.length === 0;
+  if (fresh) left = QUOTES.filter((q) => q !== seen.at(-1));
+  const quote = left[Math.floor(Math.random() * left.length)];
+  store.write('quotes', fresh ? [quote] : [...seen, quote]);
+  return quote;
+}
+function showQuote() {
+  if (session.quoteClosed || $('quote-box').open) return;
+  $('quote').textContent = session.quote;
+  $('quote-box').showModal();
+}
+$('close-quote').addEventListener('click', () => $('quote-box').close());
+$('quote-box').addEventListener('close', () => {
+  if (!session) return;
+  session.quoteClosed = true;
+  store.write('session', session);
+});
+
 // ---------- Koking ----------
 let ticker;
 let shownStep;
@@ -347,6 +370,7 @@ function leaveCooking() {
   }
   session = null;
   store.write('session', null);
+  $('quote-box').close();
   stopSound();
   document.body.className = '';
   show('setup');
@@ -550,7 +574,12 @@ function tick() {
   if (state.done && !shownDone) {
     shownDone = true;
     $('confirm-stop').close(); // skal ikke dekke beskjeden om å ta opp eggene
-    notify('Eggene er ferdige', 'Alle skal opp av vannet nå');
+    if (!session.quote) { // samme sitat hvis appen åpnes på nytt etterpå
+      session.quote = drawQuote();
+      store.write('session', session);
+    }
+    notify('Ta opp alle eggene nå', session.quote);
+    showQuote();
     navigator.vibrate?.([400, 150, 400, 150, 800]);
   }
 
@@ -567,7 +596,7 @@ function tick() {
   let detail;
   if (state.done) {
     title = 'Ta opp alle eggene nå';
-    detail = 'God frokost!';
+    detail = session.quote;
   } else if (calling) {
     title = `Legg i ${eggWord(step.eggs)} til ${Plan.names(step.eggs)}`;
     detail = describe(step.eggs);
