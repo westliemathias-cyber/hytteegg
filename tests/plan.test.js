@@ -1,5 +1,16 @@
 // Kjør fra prosjektmappen:
-// /System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc plan.js sound.js tests/plan.test.js
+// /System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc plan.js samples.js sound.js tests/plan.test.js
+if (typeof atob === 'undefined') { // finnes i nettlesere, men ikke her
+  const digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  globalThis.atob = (text) => {
+    let bits = 0; let held = 0; let result = '';
+    for (const c of text.replace(/=/g, '')) {
+      held = ((held << 6) | digits.indexOf(c)) & 0xffff; bits += 6;
+      if (bits >= 8) { bits -= 8; result += String.fromCharCode((held >> bits) & 255); }
+    }
+    return result;
+  };
+}
 let failed = 0;
 const eq = (name, got, want) => {
   const ok = JSON.stringify(got) === JSON.stringify(want);
@@ -33,10 +44,15 @@ eq('navn', Plan.names([{ name: 'A' }, { name: 'B' }, { name: 'C' }]), 'A, B og C
 
 // Lydsporet skal ha lyd på riktige steder og være stille ellers.
 const pcm = new Int16Array(Sound.track([0, 180, 300], 600), 44);
-const peak = (from, to) => { let m = 0; for (let i = from * Sound.RATE; i < to * Sound.RATE; i++) m = Math.max(m, Math.abs(pcm[i])); return m; };
-eq('pling ved 0, 180 og 300', [peak(0, 1), peak(180, 181), peak(300, 301)].every((v) => v > 8000), true);
-eq('stille mellom', [peak(3, 180), peak(183, 300), peak(303, 600)], [0, 0, 0]);
-eq('melodi ved 600', peak(600, 608) > 8000, true);
+const loudest = (track, from, to) => { let m = 0; for (let i = Math.round(from * Sound.RATE); i < to * Sound.RATE; i++) m = Math.max(m, Math.abs(track[i])); return m; };
+const peak = (from, to) => loudest(pcm, from, to);
+eq('plupp ved start, 180 og 300', [peak(0.6, 1), peak(180, 180.3), peak(300, 300.3)].every((v) => v > 8000), true);
+eq('høna klukker de siste 5 sekundene før egget', [175, 176, 177, 178, 179, 295, 299].every((t) => peak(t, t + 1) > 8000), true);
+eq('stille mellom', [peak(2, 175), peak(182, 295), peak(302, 600)], [0, 0, 0]);
+eq('hanen galer tre ganger', [0, 1, 2].map((i) => peak(600 + i * Sound.CROW_EVERY, 602 + i * Sound.CROW_EVERY) > 8000), [true, true, true]);
+eq('stille mellom og etter hanegal', [peak(602.3, 602.8), peak(605.1, 605.6), peak(607.9, pcm.length / Sound.RATE)], [0, 0, 0]);
+const tight = new Int16Array(Sound.track([0, 3, 3.5], null), 44);
+eq('kort tid mellom egg: høna venter til forrige plupp er ferdig', [loudest(tight, 1.7, 2.8) > 8000, loudest(tight, 3, 3.3) > 8000], [true, true]);
 let clipped = 0; for (const v of pcm) if (Math.abs(v) >= 32767) clipped++;
 eq('ingen forvrengning', clipped, 0);
 print(failed ? `${failed} feilet` : 'Alt i orden');
