@@ -1,5 +1,5 @@
 // Kjør fra prosjektmappen:
-// /System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc plan.js samples.js sound.js tests/plan.test.js
+// /System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc plan.js quotes.js samples.js sound.js tests/plan.test.js
 if (typeof atob === 'undefined') { // finnes i nettlesere, men ikke her
   const digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   globalThis.atob = (text) => {
@@ -57,5 +57,8 @@ const alone = new Int16Array(Sound.track([0], 300), 44);
 eq('alle egg i samtidig: stille til hanen galer', [loudest(alone, 0, 300), loudest(alone, 300, 302) > 8000], [0, true]);
 let clipped = 0; for (const v of pcm) if (Math.abs(v) >= 32767) clipped++;
 eq('ingen forvrengning', clipped, 0);
+
+eq('minst 150 forskjellige visdomsord', new Set(QUOTES).size >= 150 && new Set(QUOTES).size === QUOTES.length, true);
+eq('visdomsordene får plass', QUOTES.every((q) => q.length > 10 && q.length <= 120), true);
 print(failed ? `${failed} feilet` : 'Alt i orden');
 if (failed) quit(1);
