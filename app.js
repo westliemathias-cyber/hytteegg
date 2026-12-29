@@ -39,7 +39,7 @@ const guests = [
   ...VISITORS.map((name) => ({ id: name, name, level: 'medium', ...savedGuests[name], on: false, visitor: true })),
 ];
 let size = SIZES.some((s) => s.id === store.read('size')) ? store.read('size') : 'large';
-const prefs = { notify: true, ...store.read('prefs') };
+const prefs = { notify: true, awake: true, ...store.read('prefs') };
 let fast = false;
 let session = null; // { plan, startedAt, speed }
 
@@ -270,10 +270,32 @@ function lockScreenText(title) {
   }
 }
 
+// Holder skjermen på så lenge appen er framme og bryteren øverst på forsiden er på.
+// Telefonen slipper låsen selv når appen legges bort, så den må hentes på nytt etterpå.
 let wakeLock = null;
-async function keepAwake() {
-  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch { /* lav strøm e.l. */ }
+let askingAwake = false;
+async function updateAwake() {
+  if (!prefs.awake) {
+    wakeLock?.release().catch(() => {});
+    wakeLock = null;
+    return;
+  }
+  if (askingAwake || document.hidden || !('wakeLock' in navigator) || (wakeLock && !wakeLock.released)) return;
+  askingAwake = true;
+  try { wakeLock = await navigator.wakeLock.request('screen'); } catch { /* strømsparing e.l., prøver igjen ved neste trykk */ }
+  askingAwake = false;
+  if (!prefs.awake) updateAwake(); // slått av mens vi ventet på svar
 }
+$('awake-row').hidden = !('wakeLock' in navigator);
+$('awake').checked = prefs.awake;
+$('awake').addEventListener('change', (e) => {
+  prefs.awake = e.target.checked;
+  store.write('prefs', prefs);
+  updateAwake();
+});
+document.addEventListener('visibilitychange', updateAwake);
+document.addEventListener('pointerup', updateAwake);
+updateAwake();
 
 // ---------- Koking ----------
 let ticker;
@@ -294,7 +316,6 @@ $('start').addEventListener('click', () => {
 function enterCooking() {
   shownStep = null;
   shownDone = false;
-  keepAwake();
   drawPot();
   $('fast-badge').hidden = session.speed === 1;
   show('cook');
@@ -315,8 +336,6 @@ function leaveCooking() {
   session = null;
   store.write('session', null);
   stopSound();
-  wakeLock?.release().catch(() => {});
-  wakeLock = null;
   document.body.className = '';
   show('setup');
 }
@@ -581,7 +600,6 @@ $('really-stop').addEventListener('click', () => { $('confirm-stop').close(); le
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !session) return;
-  keepAwake();
   if (player.paused && !player.ended) playSessionSound();
   tick();
 });
