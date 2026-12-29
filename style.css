@@ -66,10 +66,10 @@ button { cursor: pointer; }
 .guests li + li, .levels li + li { border-top: 1px solid var(--line); }
 .who { display: flex; align-items: center; gap: .5rem; flex: 1 0 auto; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
 .egg { width: 1.5rem; height: 1.8125rem; flex: none; }
-/* Høna fyller hele raden i høyden. Negativ marg gjør at raden ikke vokser. */
+/* Høna er nesten like høy som raden. Negativ marg gjør at den ikke skyver raden større. */
 .bird { flex: none; width: 2.75rem; height: 3.625rem; margin: -.5rem 0; object-fit: contain; }
 #family li, #family .who { gap: .25rem; }
-#family li { padding-inline: .375rem; }
+#family li { min-height: 4.25rem; padding-inline: .375rem; } /* litt luft over og under høna */
 #family select { width: 8.25rem; padding: 0 1.125rem 0 .4375rem; background-position: right .3125rem center; font-size: 1rem; }
 /* Smale telefoner: eggvalget må få plass i menyen, så det lille egget ved siden av viker */
 @media (max-width: 389px) { #family .egg { display: none; } }
