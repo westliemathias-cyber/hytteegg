@@ -1,6 +1,6 @@
 // Lagrer appen på telefonen så den virker uten dekning på hytta.
 // Øk versjonen når filer endres, både her og VERSION i app.js.
-const CACHE = 'hytteegg-16';
+const CACHE = 'hytteegg-17';
 const FILES = ['./', 'index.html', 'style.css', 'plan.js', 'quotes.js', 'samples.js', 'sound.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['trond', 'tone', 'marie', 'mathias', 'christian', 'kristine'].map((name) => `birds/${name}.png`)];

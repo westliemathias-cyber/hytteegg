@@ -113,11 +113,14 @@
   <button class="secondary" id="really-stop" type="button">Avbryt kokingen</button>
 </dialog>
 
-<dialog id="quote-box" class="quote-box" aria-labelledby="quote-title" aria-describedby="quote">
+<dialog id="quote-box" class="quote-box" aria-labelledby="quote-title" aria-describedby="quote quote-by">
   <span class="quote-bird" aria-hidden="true">🐓</span>
   <h2 id="quote-title">Ta opp alle eggene nå</h2>
   <p class="quote-label">Dagens visdomsord</p>
-  <blockquote id="quote"></blockquote>
+  <div class="quote-card">
+    <blockquote id="quote"></blockquote>
+    <p id="quote-by"></p>
+  </div>
   <button class="primary" id="close-quote" type="button">Lukk</button>
 </dialog>
 

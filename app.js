@@ -5,17 +5,17 @@ const PEOPLE = ['Trond', 'Tone', 'Marie', 'Mathias', 'Christian', 'Kristine'];
 const VISITORS = [1, 2, 3, 4].map((n) => `Gjest\u00a0${n}`); // hardt mellomrom, så navnet ikke deles
 const LEVELS = [ // sekundene er standard for Large
   { id: 'soft', label: 'Bløtt', seconds: 405 },
-  { id: 'medium-soft', label: 'Medium bløtt', seconds: 450 },
-  { id: 'medium', label: 'Medium', seconds: 510 },
-  { id: 'medium-hard', label: 'Medium hardt', seconds: 555 },
-  { id: 'hard', label: 'Hardt', seconds: 600 },
+  { id: 'medium-soft', label: 'Medium bløtt', seconds: 470 },
+  { id: 'medium', label: 'Medium', seconds: 530 },
+  { id: 'medium-hard', label: 'Medium hardt', seconds: 600 },
+  { id: 'hard', label: 'Hardt', seconds: 660 },
 ];
 const SIZES = [
   { id: 'small', label: 'Small', icon: 0.72, shorter: 60 },
   { id: 'medium', label: 'Medium', icon: 0.86, shorter: 30 },
   { id: 'large', label: 'Large', icon: 1, shorter: 0 },
 ];
-const VERSION = 16; // vises nederst under Koketider, samme tall som i sw.js
+const VERSION = 17; // vises nederst under Koketider, samme tall som i sw.js
 const FAST = 20;
 const CALL_SECONDS = 20; // hvor lenge «legg i nå» står på skjermen
 
@@ -32,14 +32,14 @@ const savedTimes = store.read('koketider') || {};
 const savedGuests = store.read('guests') || {};
 // Hver eggstørrelse har sine egne koketider: times.small.soft osv.
 const defaultTimes = ({ shorter }) => Object.fromEntries(LEVELS.map((l) => [l.id, l.seconds - shorter]));
-// Standardtidene ble endret i versjon 16. Størrelser som lå lagret med den gamle standarden, får den nye. Egne tider beholdes.
-if (!store.read('standard')) {
-  const old = [300, 360, 420, 510, 600];
+// Standardtidene ble endret i versjon 16 og 17. Størrelser som ligger lagret med forrige standard, får den nye. Egne tider beholdes.
+if (store.read('standard') !== 17) {
+  const old = store.read('standard') === 16 ? [405, 450, 510, 555, 600] : [300, 360, 420, 510, 600];
   SIZES.forEach(({ id, shorter }) => {
     if (savedTimes[id] && LEVELS.every((l, i) => savedTimes[id][l.id] === old[i] - shorter)) delete savedTimes[id];
   });
   store.write('koketider', savedTimes);
-  store.write('standard', 16);
+  store.write('standard', 17);
 }
 const times = Object.fromEntries(SIZES.map((s) => [s.id, { ...defaultTimes(s), ...savedTimes[s.id] }]));
 const levelsFor = (sizeId) => LEVELS.map((l) => ({ ...l, seconds: times[sizeId][l.id] }));
@@ -321,7 +321,7 @@ updateAwake();
 // ---------- Dagens visdomsord ----------
 // Trekker et tilfeldig sitat, og tar ingen om igjen før alle er brukt.
 function drawQuote() {
-  const seen = store.read('quotes') || [];
+  const seen = (store.read('quotes') || []).filter((q) => QUOTES.includes(q));
   let left = QUOTES.filter((q) => !seen.includes(q));
   const fresh = left.length === 0;
   if (fresh) left = QUOTES.filter((q) => q !== seen.at(-1));
@@ -329,9 +329,13 @@ function drawQuote() {
   store.write('quotes', fresh ? [quote] : [...seen, quote]);
   return quote;
 }
+const quoteLine = (quote) => {
+  const [text, by] = quote.split('|');
+  return by ? `«${text}» – ${by}` : text;
+};
 function showQuote() {
   if (session.quoteClosed || $('quote-box').open) return;
-  $('quote').textContent = session.quote;
+  [$('quote').textContent, $('quote-by').textContent = ''] = session.quote.split('|');
   $('quote-box').showModal();
 }
 $('close-quote').addEventListener('click', () => $('quote-box').close());
@@ -587,7 +591,7 @@ function tick() {
       session.quote = drawQuote();
       store.write('session', session);
     }
-    notify('Ta opp alle eggene nå', session.quote);
+    notify('Ta opp alle eggene nå', quoteLine(session.quote));
     showQuote();
     navigator.vibrate?.([400, 150, 400, 150, 800]);
   }
@@ -605,7 +609,7 @@ function tick() {
   let detail;
   if (state.done) {
     title = 'Ta opp alle eggene nå';
-    detail = session.quote;
+    detail = quoteLine(session.quote);
   } else if (calling) {
     title = `Legg i ${eggWord(step.eggs)} til ${Plan.names(step.eggs)}`;
     detail = describe(step.eggs);
