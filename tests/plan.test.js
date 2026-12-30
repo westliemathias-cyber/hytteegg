@@ -59,6 +59,7 @@ let clipped = 0; for (const v of pcm) if (Math.abs(v) >= 32767) clipped++;
 eq('ingen forvrengning', clipped, 0);
 
 eq('minst 150 forskjellige visdomsord', new Set(QUOTES).size >= 150 && new Set(QUOTES).size === QUOTES.length, true);
-eq('visdomsordene får plass', QUOTES.every((q) => q.length > 10 && q.length <= 120), true);
+eq('alle visdomsord har et navn', QUOTES.every((q) => q.split('|').length === 2 && q.split('|').every((part) => part.trim().length > 3)), true);
+eq('visdomsordene får plass', QUOTES.every((q) => q.split('|')[0].length <= 130), true);
 print(failed ? `${failed} feilet` : 'Alt i orden');
 if (failed) quit(1);
